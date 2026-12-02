@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đấu Trường Toán 6 - Chương 4: Hình Phẳng Trong Thực Tiễn</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js cho hiệu ứng âm thanh sinh động -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Nunito thân thiện, hiển thị tiếng Việt sắc nét -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 45%, #ecfeff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Hiệu ứng nút bấm nổi 3D cho trò chơi */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        /* Hiệu ứng thẻ đáp án */
+        .option-card {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 0 #e2e8f0;
+        }
+        .option-card:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: #6366f1;
+            box-shadow: 0 6px 0 #c7d2fe;
+        }
+        .option-card:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #c7d2fe;
+        }
+
+        /* Animation rung nhẹ khi chọn sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Animation nảy lên khi xuất hiện */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Hình học trang trí trôi nhẹ ở nền */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-16px) rotate(8deg); }
+        }
+        .float-shape {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+        .float-shape-delay {
+            animation: floatSlow 8s ease-in-out 2s infinite;
+        }
+
+        /* Pháo giấy ăn mừng */
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -10px;
+            z-index: 50;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-200 selection:text-indigo-900">
+
+    <!-- Nền trang trí các hình học phẳng -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10 opacity-30">
+        <svg class="float-shape absolute top-10 left-8 w-20 h-20 text-indigo-400" viewBox="0 0 100 100" fill="currentColor">
+            <polygon points="50,10 90,85 10,85" />
+        </svg>
+        <svg class="float-shape-delay absolute top-28 right-10 w-24 h-24 text-pink-400" viewBox="0 0 100 100" fill="currentColor">
+            <polygon points="50,5 93,27 93,73 50,95 7,73 7,27" />
+        </svg>
+        <svg class="float-shape absolute bottom-16 left-12 w-20 h-20 text-amber-400" viewBox="0 0 100 100" fill="currentColor">
+            <polygon points="50,5 95,50 50,95 5,50" />
+        </svg>
+        <svg class="float-shape-delay absolute bottom-20 right-16 w-24 h-16 text-teal-400" viewBox="0 0 120 80" fill="currentColor">
+            <polygon points="25,10 115,10 95,70 5,70" />
+        </svg>
+    </div>
+
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-black text-base sm:text-lg leading-tight text-indigo-900">Đấu Trường Toán 6</h1>
+                <p class="text-xs font-bold text-indigo-500">Chương 4 • Hình Phẳng Thực Tiễn</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Nút xem bảng xếp hạng nhanh -->
+            <button id="btnOpenLeaderboardTop" onclick="openLeaderboardModal()" class="px-3 py-2 rounded-xl bg-white/90 hover:bg-amber-50 border-2 border-amber-200 text-amber-700 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition">
+                <span>🏆</span>
+                <span class="hidden sm:inline">Bảng Xếp Hạng</span>
+                <span id="topLeaderboardCount" class="bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded-full text-xs">0</span>
+            </button>
+
+            <!-- Nút bật/tắt âm thanh -->
+            <button id="btnToggleSound" onclick="toggleSound()" title="Bật/Tắt âm thanh" class="w-10 h-10 rounded-xl bg-white/90 hover:bg-indigo-50 border-2 border-indigo-100 flex items-center justify-center text-indigo-600 shadow-sm transition">
+                <span id="soundIcon" class="text-lg">🔊</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Khung nội dung chính -->
+    <main class="w-full max-w-4xl mx-auto px-4 py-4 pb-12">
+
+        <!-- ==================== MÀN HÌNH 1: ĐĂNG NHẬP / BẮT ĐẦU ==================== -->
+        <section id="screenStart" class="animate-pop bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border-4 border-indigo-100 p-6 sm:p-10 max-w-2xl mx-auto mt-2">
+            <div class="text-center mb-6">
+                <span class="inline-block px-4 py-1.5 rounded-full bg-gradient-to-r from-indigo-100 to-purple-100 text-indigo-700 font-extrabold text-xs sm:text-sm tracking-wide uppercase mb-3">
+                    ✨ Ôn Tập Chương 4 - Toán Lớp 6 ✨
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-black text-slate-800 leading-tight mb-2">
+                    Chinh Phục <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-pink-500">34 Câu Hỏi</span> Hình Học
+                </h2>
+                <p class="text-slate-500 font-semibold text-sm sm:text-base">
+                    Tam giác đều • Hình vuông • Lục giác đều • Hình chữ nhật • Hình thoi • Hình bình hành • Hình thang cân
+                </p>
+            </div>
+
+            <!-- Thông tin thể lệ nhanh -->
+            <div class="grid grid-cols-3 gap-3 mb-7">
+                <div class="bg-indigo-50/80 border-2 border-indigo-100 rounded-2xl p-3 text-center">
+                    <div class="text-2xl mb-1">📝</div>
+                    <div class="font-black text-indigo-900 text-sm sm:text-base">34 Câu</div>
+                    <div class="text-xs font-semibold text-indigo-600">1 đáp án đúng</div>
+                </div>
+                <div class="bg-emerald-50/80 border-2 border-emerald-100 rounded-2xl p-3 text-center">
+                    <div class="text-2xl mb-1">💡</div>
+                    <div class="font-black text-emerald-900 text-sm sm:text-base">Giải thích</div>
+                    <div class="text-xs font-semibold text-emerald-600">Ngay sau mỗi câu</div>
+                </div>
+                <div class="bg-amber-50/80 border-2 border-amber-100 rounded-2xl p-3 text-center">
+                    <div class="text-2xl mb-1">🏆</div>
+                    <div class="font-black text-amber-900 text-sm sm:text-base">Xếp hạng</div>
+                    <div class="text-xs font-semibold text-amber-600">Theo điểm & thời gian</div>
+                </div>
+            </div>
+
+            <!-- Form nhập họ tên và lớp -->
+            <form id="startForm" onsubmit="handleStartGame(event)" class="space-y-4">
+                <div>
+                    <label for="inputName" class="block text-sm font-extrabold text-slate-700 mb-1.5">
+                        👤 Họ và tên học sinh <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="inputName"
+                        placeholder="Ví dụ: Nguyễn Minh Anh"
+                        maxlength="50"
+                        class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none font-bold text-slate-800 placeholder:text-slate-400 transition"
+                    />
+                </div>
+
+                <div>
+                    <label for="inputClass" class="block text-sm font-extrabold text-slate-700 mb-1.5">
+                        🏫 Lớp <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="inputClass"
+                        placeholder="Ví dụ: 6A1"
+                        maxlength="20"
+                        class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none font-bold text-slate-800 placeholder:text-slate-400 transition"
+                    />
+                </div>
+
+                <!-- Tùy chọn chế độ chơi: Trộn câu hỏi & Đếm ngược từng câu -->
+                <div class="bg-indigo-50/70 border-2 border-indigo-100 rounded-2xl p-4 space-y-3">
+                    <div class="text-xs font-black text-indigo-700 uppercase tracking-wide flex items-center gap-1.5">
+                        <span>⚙️</span> Tùy chọn lượt chơi
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Bật/Tắt trộn ngẫu nhiên -->
+                        <label for="optShuffle" class="flex items-center justify-between gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-indigo-100 cursor-pointer hover:border-indigo-300 transition">
+                            <span class="text-sm font-extrabold text-slate-700 flex items-center gap-1.5">
+                                <span>🔀</span> Trộn câu hỏi
+                            </span>
+                            <input
+                                type="checkbox"
+                                id="optShuffle"
+                                checked
+                                class="w-5 h-5 accent-indigo-600 rounded cursor-pointer"
+                            />
+                        </label>
+
+                        <!-- Chọn thời gian đếm ngược mỗi câu -->
+                        <div class="flex items-center justify-between gap-2 bg-white px-3.5 py-2 rounded-xl border border-indigo-100">
+                            <label for="optTimeLimit" class="text-sm font-extrabold text-slate-700 flex items-center gap-1.5 shrink-0">
+                                <span>⏳</span> Mỗi câu:
+                            </label>
+                            <select
+                                id="optTimeLimit"
+                                class="text-sm font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg outline-none focus:ring-2 focus:ring-indigo-300 cursor-pointer"
+                            >
+                                <option value="15">15 giây</option>
+                                <option value="20" selected>20 giây</option>
+                                <option value="30">30 giây</option>
+                                <option value="45">45 giây</option>
+                                <option value="0">Không giới hạn</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thông báo lỗi nhập liệu (thay thế hoàn toàn alert) -->
+                <div id="formError" class="hidden rounded-2xl bg-rose-50 border-2 border-rose-200 px-4 py-3 text-rose-600 font-bold text-sm flex items-center gap-2">
+                    <span>⚠️</span>
+                    <span id="formErrorText">Vui lòng nhập đầy đủ họ tên và lớp!</span>
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn-3d w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white font-black text-lg tracking-wide flex items-center justify-center gap-2 mt-2"
+                >
+                    <span>🚀 BẮT ĐẦU CHƠI NGAY</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- ==================== MÀN HÌNH 2: ĐANG CHƠI TRẮC NGHIỆM ==================== -->
+        <section id="screenQuiz" class="hidden space-y-4">
+            <!-- Thanh trạng thái người chơi, điểm số, thời gian -->
+            <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-md border-2 border-indigo-100 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 font-black flex items-center justify-center text-lg">
+                        🎓
+                    </div>
+                    <div>
+                        <div id="displayPlayerName" class="font-extrabold text-slate-800 text-sm sm:text-base leading-tight">Học sinh</div>
+                        <div id="displayPlayerClass" class="text-xs font-bold text-indigo-500">Lớp 6A</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                    <!-- Chuỗi trả lời đúng -->
+                    <div id="streakBadge" class="hidden px-3 py-1.5 rounded-xl bg-orange-100 border border-orange-200 text-orange-700 font-extrabold text-xs sm:text-sm flex items-center gap-1">
+                        <span>🔥</span>
+                        <span id="streakCount">0</span>
+                    </div>
+                    <!-- Đồng hồ thời gian -->
+                    <div class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+                        <span>⏱️</span>
+                        <span id="timerDisplay">00:00</span>
+                    </div>
+                    <!-- Điểm số hiện tại -->
+                    <div class="px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-black text-xs sm:text-sm flex items-center gap-1.5">
+                        <span>⭐</span>
+                        <span><span id="scoreDisplay">0</span> điểm</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thanh tiến độ 34 câu hỏi -->
+            <div class="bg-white/90 rounded-2xl p-3 shadow-sm border border-indigo-100">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-600 mb-1.5">
+                    <span>Câu hỏi <span id="currentQNum" class="text-indigo-600 text-base">1</span> / 34</span>
+                    <span id="progressPercent" class="text-indigo-600">3%</span>
+                </div>
+                <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden p-0.5">
+                    <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-500 ease-out" style="width: 3%;"></div>
+                </div>
+            </div>
+
+            <!-- Thẻ câu hỏi chính -->
+            <div id="questionCard" class="animate-pop bg-white rounded-3xl shadow-xl border-4 border-indigo-100 p-5 sm:p-8">
+                <!-- Nhãn chủ đề câu hỏi & đồng hồ đếm ngược từng câu -->
+                <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                    <span id="questionBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-xs">
+                        📐 Câu 1
+                    </span>
+                    <div id="questionTimerBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-700 font-black text-xs sm:text-sm transition-colors">
+                        <span>⏳</span>
+                        <span id="questionTimerText">20s</span>
+                    </div>
+                    <span id="questionHintText" class="text-xs font-bold text-slate-400">Chọn 1 đáp án đúng nhất</span>
+                </div>
+
+                <!-- Thanh đếm ngược trực quan cho mỗi câu -->
+                <div id="questionTimerBarWrapper" class="hidden w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4">
+                    <div id="questionTimerFill" class="h-full rounded-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+                </div>
+
+                <!-- Nội dung câu hỏi -->
+                <h3 id="questionText" class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-snug mb-5">
+                    Nội dung câu hỏi...
+                </h3>
+
+                <!-- Khu vực hình vẽ minh họa SVG (nếu câu hỏi có hình) -->
+                <div id="questionVisual" class="hidden mb-6 flex justify-center bg-slate-50/90 border-2 border-dashed border-indigo-200 rounded-2xl p-4">
+                    <!-- SVG được chèn tự động bằng JS -->
+                </div>
+
+                <!-- Danh sách 4 đáp án A, B, C, D -->
+                <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- Các nút đáp án được sinh bằng JS -->
+                </div>
+
+                <!-- Hộp phản hồi Đúng/Sai & Giải thích ngắn gọn -->
+                <div id="feedbackBox" class="hidden mt-6 rounded-2xl p-4 sm:p-5 border-2 animate-pop">
+                    <div class="flex items-start gap-3">
+                        <div id="feedbackIcon" class="text-3xl leading-none mt-0.5">✅</div>
+                        <div class="flex-1">
+                            <div id="feedbackTitle" class="font-black text-base sm:text-lg mb-1">Chính xác!</div>
+                            <p id="feedbackExplanation" class="text-sm sm:text-base font-semibold leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nút chuyển câu tiếp theo -->
+                <div id="nextBtnWrapper" class="hidden mt-6 flex justify-end">
+                    <button
+                        id="btnNextQuestion"
+                        onclick="nextQuestion()"
+                        class="btn-3d w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black text-base flex items-center justify-center gap-2"
+                    >
+                        <span id="nextBtnLabel">Câu tiếp theo</span>
+                        <span>➜</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MÀN HÌNH 3: KẾT QUẢ & BẢNG XẾP HẠNG ==================== -->
+        <section id="screenResult" class="hidden space-y-6 animate-pop">
+            <!-- Thẻ tổng kết kết quả lượt chơi -->
+            <div class="bg-white rounded-3xl shadow-xl border-4 border-indigo-100 p-6 sm:p-8 text-center">
+                <div id="resultTrophy" class="text-6xl mb-2">🏆</div>
+                <h2 id="resultTitle" class="text-2xl sm:text-3xl font-black text-slate-800 mb-1">
+                    Chúc Mừng Hoàn Thành!
+                </h2>
+                <p id="resultSubtitle" class="text-slate-500 font-bold text-sm sm:text-base mb-6">
+                    Học sinh <span class="text-indigo-600 font-extrabold" id="resPlayerInfo">...</span>
+                </p>
+
+                <!-- 4 ô thống kê chi tiết -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
+                    <div class="bg-indigo-50 border-2 border-indigo-100 rounded-2xl p-4">
+                        <div class="text-xs font-extrabold text-indigo-500 uppercase mb-1">Tổng Điểm</div>
+                        <div id="resScore" class="text-2xl sm:text-3xl font-black text-indigo-700">0</div>
+                        <div class="text-xs font-bold text-indigo-400">/ 340 điểm</div>
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-emerald-100 rounded-2xl p-4">
+                        <div class="text-xs font-extrabold text-emerald-500 uppercase mb-1">Số Câu Đúng</div>
+                        <div id="resCorrect" class="text-2xl sm:text-3xl font-black text-emerald-700">0/34</div>
+                        <div id="resAccuracy" class="text-xs font-bold text-emerald-500">0% chính xác</div>
+                    </div>
+                    <div class="bg-sky-50 border-2 border-sky-100 rounded-2xl p-4">
+                        <div class="text-xs font-extrabold text-sky-500 uppercase mb-1">Thời Gian Chơi</div>
+                        <div id="resTime" class="text-2xl sm:text-3xl font-black text-sky-700">00:00</div>
+                        <div class="text-xs font-bold text-sky-400">phút : giây</div>
+                    </div>
+                    <div class="bg-amber-50 border-2 border-amber-100 rounded-2xl p-4">
+                        <div class="text-xs font-extrabold text-amber-600 uppercase mb-1">Xếp Hạng</div>
+                        <div id="resRank" class="text-2xl sm:text-3xl font-black text-amber-600">#1</div>
+                        <div class="text-xs font-bold text-amber-500">Trong các lượt chơi</div>
+                    </div>
+                </div>
+
+                <!-- Các nút hành động -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button
+                        onclick="restartSamePlayer()"
+                        class="btn-3d w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black text-base flex items-center justify-center gap-2"
+                    >
+                        <span>🔄 Chơi Lại Lượt Mới</span>
+                    </button>
+                    <button
+                        onclick="goToNewPlayer()"
+                        class="btn-3d w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black text-base flex items-center justify-center gap-2"
+                    >
+                        <span>👤 Đổi Học Sinh Khác</span>
+                    </button>
+                    <button
+                        onclick="toggleReviewSection()"
+                        class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-base transition"
+                    >
+                        📋 Xem Lại Đáp Án
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bảng xếp hạng các lượt chơi -->
+            <div class="bg-white rounded-3xl shadow-xl border-4 border-amber-100 p-5 sm:p-7">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2">
+                            <span>🏆</span> Bảng Xếp Hạng Trực Tuyến
+                        </h3>
+                        <div id="syncStatusResult" class="text-xs font-bold text-slate-400 flex items-center gap-1.5 mt-1">
+                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                            <span>Đang kết nối bảng xếp hạng chung...</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <label for="classFilterResult" class="text-xs font-extrabold text-slate-500">Lọc lớp:</label>
+                        <select id="classFilterResult" onchange="handleClassFilterChange(this.value)" class="px-3 py-1.5 rounded-xl border-2 border-amber-200 bg-amber-50/60 text-amber-900 font-extrabold text-xs outline-none focus:border-indigo-400">
+                            <option value="ALL">Tất cả các lớp</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="resultLeaderboardContainer" class="overflow-x-auto">
+                    <!-- Bảng xếp hạng render bởi JS -->
+                </div>
+            </div>
+
+            <!-- Khu vực xem lại 34 câu đã làm (ẩn mặc định) -->
+            <div id="reviewSection" class="hidden bg-white rounded-3xl shadow-xl border-4 border-slate-100 p-5 sm:p-7">
+                <h3 class="text-xl font-black text-slate-800 mb-4 flex items-center gap-2">
+                    <span>📖</span> Chi Tiết Bài Làm (34 Câu)
+                </h3>
+                <div id="reviewList" class="space-y-3">
+                    <!-- Danh sách xem lại được render bởi JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MODAL BẢNG XẾP HẠNG NHANH ==================== -->
+    <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="animate-pop bg-white rounded-3xl shadow-2xl border-4 border-amber-200 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="p-5 border-b border-amber-100 bg-amber-50/70 flex items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
+                        <span>🏆</span> Bảng Xếp Hạng Trực Tuyến
+                    </h3>
+                    <div id="syncStatusModal" class="text-xs font-bold text-slate-500 flex items-center gap-1.5 mt-0.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span>Đang kết nối bảng xếp hạng chung...</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="classFilterModal" onchange="handleClassFilterChange(this.value)" class="px-2.5 py-1.5 rounded-xl border-2 border-amber-200 bg-white text-amber-900 font-extrabold text-xs outline-none focus:border-indigo-400">
+                        <option value="ALL">Tất cả lớp</option>
+                    </select>
+                    <button onclick="closeLeaderboardModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 font-black flex items-center justify-center border border-slate-200 transition">
+                        ✕
+                    </button>
+                </div>
+            </div>
+            <div id="modalLeaderboardContent" class="p-5 overflow-y-auto flex-1">
+                <!-- Nội dung bảng xếp hạng -->
+            </div>
+            <div class="p-4 border-t border-slate-100 bg-slate-50 text-right">
+                <button onclick="closeLeaderboardModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+                    Đóng lại
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. DỮ LIỆU HÌNH VẼ SVG MINH HỌA CHO CÁC CÂU HỎI HÌNH HỌC
+           ===================================================================== */
+        const svgDiagrams = {
+            // Câu 8: Lục giác đều ABCDEF
+            hexagon: `
+                <svg viewBox="0 0 240 190" class="w-56 h-44">
+                    <polygon points="75,25 165,25 210,95 165,165 75,165 30,95" fill="#eef2ff" stroke="#4f46e5" stroke-width="3"/>
+                    <line x1="75" y1="25" x2="165" y2="165" stroke="#a5b4fc" stroke-width="1.8" stroke-dasharray="5,4"/>
+                    <line x1="165" y1="25" x2="75" y2="165" stroke="#a5b4fc" stroke-width="1.8" stroke-dasharray="5,4"/>
+                    <line x1="30" y1="95" x2="210" y2="95" stroke="#a5b4fc" stroke-width="1.8" stroke-dasharray="5,4"/>
+                    <circle cx="75" cy="25" r="4" fill="#4f46e5"/><text x="64" y="18" font-size="14" font-weight="800" fill="#1e1b4b">A</text>
+                    <circle cx="165" cy="25" r="4" fill="#4f46e5"/><text x="168" y="18" font-size="14" font-weight="800" fill="#1e1b4b">B</text>
+                    <circle cx="210" cy="95" r="4" fill="#4f46e5"/><text x="218" y="100" font-size="14" font-weight="800" fill="#1e1b4b">C</text>
+                    <circle cx="165" cy="165" r="4" fill="#4f46e5"/><text x="168" y="182" font-size="14" font-weight="800" fill="#1e1b4b">D</text>
+                    <circle cx="75" cy="165" r="4" fill="#4f46e5"/><text x="64" y="182" font-size="14" font-weight="800" fill="#1e1b4b">E</text>
+                    <circle cx="30" cy="95" r="4" fill="#4f46e5"/><text x="12" y="100" font-size="14" font-weight="800" fill="#1e1b4b">F</text>
+                </svg>
+            `,
+            // Câu 14: Hình chữ nhật ABCD có BC = 6 cm
+            rectBC6: `
+                <svg viewBox="0 0 260 150" class="w-64 h-36">
+                    <rect x="45" y="30" width="160" height="90" fill="#ecfeff" stroke="#0891b2" stroke-width="3"/>
+                    <rect x="45" y="30" width="12" height="12" fill="none" stroke="#0891b2" stroke-width="1.5"/>
+                    <text x="32" y="25" font-size="14" font-weight="800" fill="#164e63">A</text>
+                    <text x="208" y="25" font-size="14" font-weight="800" fill="#164e63">B</text>
+                    <text x="208" y="136" font-size="14" font-weight="800" fill="#164e63">C</text>
+                    <text x="32" y="136" font-size="14" font-weight="800" fill="#164e63">D</text>
+                    <text x="214" y="80" font-size="14" font-weight="800" fill="#e11d48">6 cm</text>
+                </svg>
+            `,
+            // Câu 17: 4 hình để nhận diện hình bình hành (Hình 2 là hình bình hành)
+            fourShapesQ17: `
+                <svg viewBox="0 0 440 120" class="w-full max-w-md h-32">
+                    <!-- Hình 1: Hình thang cân -->
+                    <polygon points="28,25 78,25 95,85 11,85" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+                    <text x="53" y="108" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">Hình 1</text>
+
+                    <!-- Hình 2: Hình bình hành -->
+                    <polygon points="145,25 215,25 195,85 125,85" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>
+                    <text x="170" y="108" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">Hình 2</text>
+
+                    <!-- Hình 3: Tứ giác thường -->
+                    <polygon points="250,35 310,20 322,85 242,78" fill="#fce7f3" stroke="#db2777" stroke-width="2.5"/>
+                    <text x="282" y="108" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">Hình 3</text>
+
+                    <!-- Hình 4: Hình tam giác đều -->
+                    <polygon points="385,20 422,85 348,85" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+                    <text x="385" y="108" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">Hình 4</text>
+                </svg>
+            `,
+            // Câu 18: Hình thang cân ABCD có AD = 5 cm
+            trapezoidAD5: `
+                <svg viewBox="0 0 260 150" class="w-64 h-36">
+                    <polygon points="80,30 180,30 220,120 40,120" fill="#fef9c3" stroke="#ca8a04" stroke-width="3"/>
+                    <text x="70" y="24" font-size="14" font-weight="800" fill="#713f12">A</text>
+                    <text x="182" y="24" font-size="14" font-weight="800" fill="#713f12">B</text>
+                    <text x="225" y="132" font-size="14" font-weight="800" fill="#713f12">C</text>
+                    <text x="25" y="132" font-size="14" font-weight="800" fill="#713f12">D</text>
+                    <text x="14" y="75" font-size="13" font-weight="800" fill="#e11d48">5 cm</text>
+                </svg>
+            `,
+            // Câu 20: Hình chữ nhật ABCD có 2 đường chéo
+            rectDiagonals: `
+                <svg viewBox="0 0 250 145" class="w-60 h-36">
+                    <rect x="45" y="28" width="160" height="88" fill="#eef2ff" stroke="#4f46e5" stroke-width="3"/>
+                    <line x1="45" y1="28" x2="205" y2="116" stroke="#818cf8" stroke-width="2" stroke-dasharray="5,4"/>
+                    <line x1="205" y1="28" x2="45" y2="116" stroke="#818cf8" stroke-width="2" stroke-dasharray="5,4"/>
+                    <text x="32" y="24" font-size="14" font-weight="800" fill="#1e1b4b">A</text>
+                    <text x="208" y="24" font-size="14" font-weight="800" fill="#1e1b4b">B</text>
+                    <text x="208" y="132" font-size="14" font-weight="800" fill="#1e1b4b">C</text>
+                    <text x="32" y="132" font-size="14" font-weight="800" fill="#1e1b4b">D</text>
+                </svg>
+            `,
+            // Câu 21: Hình thoi ABCD có AB = 4 cm
+            rhombusAB4: `
+                <svg viewBox="0 0 240 160" class="w-56 h-40">
+                    <polygon points="120,20 200,80 120,140 40,80" fill="#fce7f3" stroke="#db2777" stroke-width="3"/>
+                    <text x="115" y="15" font-size="14" font-weight="800" fill="#831843">A</text>
+                    <text x="206" y="85" font-size="14" font-weight="800" fill="#831843">B</text>
+                    <text x="115" y="156" font-size="14" font-weight="800" fill="#831843">C</text>
+                    <text x="22" y="85" font-size="14" font-weight="800" fill="#831843">D</text>
+                    <text x="165" y="42" font-size="13" font-weight="800" fill="#e11d48">4 cm</text>
+                </svg>
+            `,
+            // Câu 23 & 24: Hình bình hành ABCD
+            parallelogramABCD: `
+                <svg viewBox="0 0 260 145" class="w-64 h-36">
+                    <polygon points="75,30 215,30 180,115 40,115" fill="#ecfdf5" stroke="#059669" stroke-width="3"/>
+                    <text x="64" y="24" font-size="14" font-weight="800" fill="#064e3b">A</text>
+                    <text x="218" y="24" font-size="14" font-weight="800" fill="#064e3b">B</text>
+                    <text x="184" y="132" font-size="14" font-weight="800" fill="#064e3b">C</text>
+                    <text x="28" y="132" font-size="14" font-weight="800" fill="#064e3b">D</text>
+                </svg>
+            `,
+            // Câu 25: Hình thang cân ABCD có 2 đường chéo AC, BD
+            trapezoidDiagonals: `
+                <svg viewBox="0 0 260 150" class="w-64 h-36">
+                    <polygon points="80,30 180,30 220,120 40,120" fill="#f3e8ff" stroke="#7c3aed" stroke-width="3"/>
+                    <line x1="80" y1="30" x2="220" y2="120" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5,4"/>
+                    <line x1="180" y1="30" x2="40" y2="120" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5,4"/>
+                    <text x="70" y="24" font-size="14" font-weight="800" fill="#4c1d95">A</text>
+                    <text x="182" y="24" font-size="14" font-weight="800" fill="#4c1d95">B</text>
+                    <text x="225" y="132" font-size="14" font-weight="800" fill="#4c1d95">C</text>
+                    <text x="25" y="132" font-size="14" font-weight="800" fill="#4c1d95">D</text>
+                </svg>
+            `
+        };
+
+        /* =====================================================================
+           2. BỘ 34 CÂU HỎI TRẮC NGHIỆM (TỪ CÂU 1 ĐẾN CÂU 34 - CHƯƠNG 4 TOÁN 6)
+           ===================================================================== */
+        const questions = [
+            {
+                id: 1,
+                question: "Nếu một tam giác có 3 góc bằng nhau thì đó là:",
+                options: ["Tam giác vuông.", "Tam giác vuông cân.", "Tam giác đều.", "Tam giác cân."],
+                correct: 2,
+                explanation: "Tam giác đều là tam giác có 3 cạnh bằng nhau và 3 góc bằng nhau (mỗi góc bằng 60°)."
+            },
+            {
+                id: 2,
+                question: "Hình lục giác đều có đặc điểm nào sau đây?",
+                options: ["Có 6 cạnh.", "Có 5 cạnh bằng nhau.", "Có 6 cạnh bằng nhau.", "Có 4 cạnh bằng nhau."],
+                correct: 2,
+                explanation: "Hình lục giác đều có 6 cạnh bằng nhau và 6 góc ở các đỉnh bằng nhau."
+            },
+            {
+                id: 3,
+                question: "Trong hình vuông, mỗi góc bằng bao nhiêu độ?",
+                options: ["60°", "90°", "120°", "45°"],
+                correct: 1,
+                explanation: "Hình vuông có 4 góc ở 4 đỉnh đều là góc vuông, nên mỗi góc bằng 90°."
+            },
+            {
+                id: 4,
+                question: "Trong hình tam giác đều, mỗi góc bằng bao nhiêu độ?",
+                options: ["30°", "60°", "90°", "120°"],
+                correct: 1,
+                explanation: "Trong tam giác đều, ba góc bằng nhau và mỗi góc đều bằng 60°."
+            },
+            {
+                id: 5,
+                question: "Hình nào có số cạnh ít nhất trong các hình sau?",
+                options: ["Hình lục giác đều.", "Hình vuông.", "Hình tam giác đều.", "Cả ba hình có số cạnh bằng nhau."],
+                correct: 2,
+                explanation: "Hình tam giác đều có 3 cạnh, ít hơn hình vuông (4 cạnh) và hình lục giác đều (6 cạnh)."
+            },
+            {
+                id: 6,
+                question: "Hình lục giác đều được ghép từ:",
+                options: ["5 hình tam giác đều.", "6 hình tam giác đều.", "3 hình tam giác đều.", "4 hình tam giác đều."],
+                correct: 1,
+                explanation: "Ta có thể ghép 6 hình tam giác đều giống hệt nhau quanh một tâm chung để tạo thành 1 hình lục giác đều."
+            },
+            {
+                id: 7,
+                question: "Số đường chéo của hình vuông là:",
+                options: ["1", "2", "3", "4"],
+                correct: 1,
+                explanation: "Hình vuông có đúng 2 đường chéo, chúng bằng nhau và vuông góc với nhau."
+            },
+            {
+                id: 8,
+                question: "Hình lục giác đều ABCDEF có các đường chéo chính là:",
+                visual: svgDiagrams.hexagon,
+                options: ["AD, BE, CF.", "AC, BD, CE.", "AB, CD, EF.", "AE, BF, CD."],
+                correct: 0,
+                explanation: "Ba đường chéo chính của lục giác đều ABCDEF nối các cặp đỉnh đối diện nhau, đó là AD, BE và CF."
+            },
+            {
+                id: 9,
+                question: "Chọn phát biểu đúng về hình lục giác đều:",
+                options: ["Sáu cạnh bằng nhau.", "Sáu góc ở sáu đỉnh bằng nhau.", "Ba đường chéo chính bằng nhau.", "Cả A, B, C đều đúng."],
+                correct: 3,
+                explanation: "Hình lục giác đều có đầy đủ cả ba tính chất: 6 cạnh bằng nhau, 6 góc bằng nhau và 3 đường chéo chính bằng nhau."
+            },
+            {
+                id: 10,
+                question: "Hình lục giác đều có bao nhiêu đường chéo phụ?",
+                options: ["3 đường chéo phụ.", "5 đường chéo phụ.", "6 đường chéo phụ.", "9 đường chéo phụ."],
+                correct: 2,
+                explanation: "Lục giác đều có tổng cộng 9 đường chéo, gồm 3 đường chéo chính và 6 đường chéo phụ."
+            },
+            {
+                id: 11,
+                question: "Nếu AC và BD là hai đường chéo của hình vuông ABCD thì:",
+                options: ["AC không bằng BD.", "AC = BD.", "AC song song với BD.", "Cả A, B, C đều đúng."],
+                correct: 1,
+                explanation: "Trong hình vuông, hai đường chéo luôn bằng nhau (AC = BD) và cắt nhau tại trung điểm mỗi đường."
+            },
+            {
+                id: 12,
+                question: "Chọn phát biểu đúng về hình vuông ABCD:",
+                options: ["AB = BC = CD = DA.", "Bốn góc đều vuông.", "AC = BD.", "Cả A, B, C đều đúng."],
+                correct: 3,
+                explanation: "Hình vuông ABCD có 4 cạnh bằng nhau, 4 góc vuông (90°) và 2 đường chéo bằng nhau (AC = BD)."
+            },
+            {
+                id: 13,
+                question: "Một hình có 4 cạnh bằng nhau và 4 góc bằng nhau. Hình đó là hình gì?",
+                options: ["Hình thoi.", "Hình chữ nhật.", "Hình vuông.", "Hình bình hành."],
+                correct: 2,
+                explanation: "Hình vuông là tứ giác có đồng thời 4 cạnh bằng nhau và 4 góc bằng nhau (mỗi góc 90°)."
+            },
+            {
+                id: 14,
+                question: "Cho hình chữ nhật ABCD có BC = 6 cm. Trong các khẳng định dưới đây, khẳng định nào đúng?",
+                visual: svgDiagrams.rectBC6,
+                options: ["AB = 6 cm.", "CD = 6 cm.", "DA = 6 cm.", "AC = 6 cm."],
+                correct: 2,
+                explanation: "Trong hình chữ nhật, hai cạnh đối diện bằng nhau nên DA = BC = 6 cm."
+            },
+            {
+                id: 15,
+                question: "Chọn phát biểu SAI trong các phát biểu sau:",
+                options: [
+                    "Hình thoi có hai cặp cạnh đối bằng nhau.",
+                    "Hình có bốn đỉnh là hình thoi.",
+                    "Hình thoi có hai cặp cạnh đối song song.",
+                    "Hình thoi có hai đường chéo vuông góc với nhau."
+                ],
+                correct: 1,
+                explanation: "Hình có bốn đỉnh là hình tứ giác nói chung (có thể là hình thang, hình chữ nhật...), không nhất thiết là hình thoi."
+            },
+            {
+                id: 16,
+                question: "Hình nào sau đây luôn có tất cả các cạnh bằng nhau?",
+                options: ["Hình thoi.", "Hình chữ nhật.", "Hình bình hành.", "Hình thang cân."],
+                correct: 0,
+                explanation: "Hình thoi luôn có 4 cạnh bằng nhau. Hình chữ nhật, hình bình hành và hình thang cân không bắt buộc có 4 cạnh bằng nhau."
+            },
+            {
+                id: 17,
+                question: "Quan sát 4 hình vẽ dưới đây, hình nào là hình bình hành?",
+                visual: svgDiagrams.fourShapesQ17,
+                options: [
+                    "Hình 1 là hình bình hành.",
+                    "Hình 2 là hình bình hành.",
+                    "Hình 3 là hình bình hành.",
+                    "Hình 4 là hình bình hành."
+                ],
+                correct: 1,
+                explanation: "Hình 2 có hai cặp cạnh đối song song và bằng nhau nên là hình bình hành."
+            },
+            {
+                id: 18,
+                question: "Cho hình thang cân ABCD (AB song song CD) có AD = 5 cm. Khẳng định nào đúng?",
+                visual: svgDiagrams.trapezoidAD5,
+                options: ["AB = 5 cm.", "BC = 5 cm.", "CD = 5 cm.", "AC = 5 cm."],
+                correct: 1,
+                explanation: "Trong hình thang cân ABCD, hai cạnh bên bằng nhau nên BC = AD = 5 cm."
+            },
+            {
+                id: 19,
+                question: "Khẳng định nào sau đây là SAI?",
+                options: [
+                    "Hai đường chéo của hình vuông bằng nhau.",
+                    "Hai đường chéo của hình bình hành bằng nhau.",
+                    "Hai đường chéo của hình thoi vuông góc với nhau.",
+                    "Hai cạnh bên của hình thang cân bằng nhau."
+                ],
+                correct: 1,
+                explanation: "Trong hình bình hành, hai đường chéo cắt nhau tại trung điểm mỗi đường nhưng nhìn chung không bằng nhau."
+            },
+            {
+                id: 20,
+                question: "Cho hình chữ nhật ABCD. Phát biểu nào sau đây là đúng?",
+                visual: svgDiagrams.rectDiagonals,
+                options: ["AB = BC.", "AC = BD.", "AB = AC.", "BC = CD."],
+                correct: 1,
+                explanation: "Trong mọi hình chữ nhật, hai đường chéo luôn bằng nhau nên AC = BD."
+            },
+            {
+                id: 21,
+                question: "Cho hình thoi ABCD có AB = 4 cm, khẳng định nào sau đây là đúng?",
+                visual: svgDiagrams.rhombusAB4,
+                options: ["AC = 4 cm.", "BC = 4 cm.", "BD = 4 cm.", "AC = BD."],
+                correct: 1,
+                explanation: "Hình thoi có bốn cạnh bằng nhau nên AB = BC = CD = DA = 4 cm."
+            },
+            {
+                id: 22,
+                question: "Hình nào sau đây có hai đường chéo bằng nhau?",
+                options: ["Hình thang cân.", "Hình bình hành.", "Hình tam giác đều.", "Hình thoi."],
+                correct: 0,
+                explanation: "Hình thang cân có hai đường chéo bằng nhau. Hình bình hành và hình thoi nói chung không có hai đường chéo bằng nhau."
+            },
+            {
+                id: 23,
+                question: "Trong hình bình hành ABCD, cặp cạnh song song với nhau là:",
+                visual: svgDiagrams.parallelogramABCD,
+                options: ["AB và BC.", "AB và CD.", "BC và CD.", "AD và CD."],
+                correct: 1,
+                explanation: "Trong hình bình hành ABCD, các cạnh đối song song với nhau: AB song song với CD, và AD song song với BC."
+            },
+            {
+                id: 24,
+                question: "Hình bình hành ABCD KHÔNG có đặc điểm nào dưới đây?",
+                visual: svgDiagrams.parallelogramABCD,
+                options: [
+                    "AB = CD và AD = BC.",
+                    "AB song song với CD, AD song song với BC.",
+                    "Hai góc ở các đỉnh A và C bằng nhau.",
+                    "Hai đường chéo AC = BD."
+                ],
+                correct: 3,
+                explanation: "Hình bình hành có các cạnh đối bằng nhau, song song và các góc đối bằng nhau, nhưng hai đường chéo không nhất thiết bằng nhau."
+            },
+            {
+                id: 25,
+                question: "Cho hình thang cân ABCD (AB song song CD). Đoạn thẳng AC bằng đoạn thẳng nào?",
+                visual: svgDiagrams.trapezoidDiagonals,
+                options: ["AB.", "BC.", "BD.", "CD."],
+                correct: 2,
+                explanation: "Trong hình thang cân ABCD, hai đường chéo bằng nhau nên AC = BD."
+            },
+            {
+                id: 26,
+                question: "Phát biểu nào dưới đây là ĐÚNG về hình thoi?",
+                options: [
+                    "Hình thoi có bốn góc bằng nhau.",
+                    "Hình thoi có hai đường chéo bằng nhau.",
+                    "Hình thoi có hai góc kề một cạnh bằng nhau.",
+                    "Hình thoi có hai đường chéo vuông góc."
+                ],
+                correct: 3,
+                explanation: "Hình thoi luôn có hai đường chéo vuông góc với nhau tại trung điểm mỗi đường."
+            },
+            {
+                id: 27,
+                question: "Trong các hình sau, hình nào có hai đường chéo vuông góc với nhau?",
+                options: ["Hình thang cân.", "Hình bình hành.", "Hình tam giác đều.", "Hình thoi."],
+                correct: 3,
+                explanation: "Hình thoi là hình có hai đường chéo vuông góc với nhau."
+            },
+            {
+                id: 28,
+                question: "Chọn phát biểu SAI trong các phát biểu sau:",
+                options: [
+                    "Trong hình chữ nhật: Bốn góc bằng nhau và bằng 90°.",
+                    "Trong hình chữ nhật: Các cạnh đối bằng nhau.",
+                    "Trong hình chữ nhật: Hai đường chéo bằng nhau.",
+                    "Trong hình chữ nhật: Các cạnh bằng nhau."
+                ],
+                correct: 3,
+                explanation: "Trong hình chữ nhật chỉ có các cạnh đối bằng nhau (chiều dài và chiều rộng có thể khác nhau), không nhất thiết cả 4 cạnh bằng nhau."
+            },
+            {
+                id: 29,
+                question: "Điền cụm từ thích hợp vào chỗ trống: “Trong hình bình hành, hai đường chéo cắt nhau …”",
+                options: [
+                    "Và vuông góc với nhau.",
+                    "Và bằng nhau.",
+                    "Tại trung điểm mỗi đường.",
+                    "Tại trung điểm mỗi đường và vuông góc với nhau."
+                ],
+                correct: 2,
+                explanation: "Tính chất cơ bản của hình bình hành là hai đường chéo cắt nhau tại trung điểm của mỗi đường."
+            },
+            {
+                id: 30,
+                question: "Câu nào ĐÚNG trong các câu sau?",
+                options: [
+                    "Trong hình chữ nhật: Hai đường chéo vuông góc với nhau.",
+                    "Trong hình bình hành: Hai đường chéo bằng nhau.",
+                    "Trong hình thoi: Hai đường chéo vuông góc với nhau.",
+                    "Trong hình thang cân: Hai đường chéo cắt nhau tại trung điểm."
+                ],
+                correct: 2,
+                explanation: "Trong hình thoi, hai đường chéo luôn vuông góc với nhau. Ba phát biểu còn lại đều không đúng trong trường hợp tổng quát."
+            },
+            {
+                id: 31,
+                question: "Câu nào SAI trong các câu sau?",
+                options: [
+                    "Trong hình chữ nhật: Hai cặp cạnh đối diện song song.",
+                    "Trong hình bình hành: Hai cặp cạnh đối diện song song.",
+                    "Trong hình thoi: Hai cặp cạnh đối diện song song.",
+                    "Trong hình thang cân: Hai cặp cạnh đối diện song song."
+                ],
+                correct: 3,
+                explanation: "Hình thang cân chỉ có MỘT cặp cạnh đối diện song song (hai cạnh đáy), không phải hai cặp."
+            },
+            {
+                id: 32,
+                question: "Trong các hình sau, hình nào có hai đường chéo bằng nhau và cắt nhau tại trung điểm mỗi đường?",
+                options: ["Hình chữ nhật.", "Hình bình hành.", "Hình thoi.", "Hình thang cân."],
+                correct: 0,
+                explanation: "Hình chữ nhật có hai đường chéo vừa bằng nhau, vừa cắt nhau tại trung điểm của mỗi đường."
+            },
+            {
+                id: 33,
+                question: "Cho hình chữ nhật ABCD, các góc A, B, C, D là:",
+                options: ["Góc vuông.", "Góc nhọn.", "Góc tù.", "Góc bẹt."],
+                correct: 0,
+                explanation: "Bốn góc ở bốn đỉnh của hình chữ nhật đều là góc vuông (bằng 90°)."
+            },
+            {
+                id: 34,
+                question: "Trong các hình sau, các hình nào có hai đường chéo cắt nhau tại trung điểm mỗi đường?",
+                options: [
+                    "Hình chữ nhật, hình bình hành, hình thoi.",
+                    "Hình bình hành, hình thang cân, hình chữ nhật.",
+                    "Hình thoi, hình bình hành, hình thang cân.",
+                    "Hình thang cân, hình chữ nhật."
+                ],
+                correct: 0,
+                explanation: "Hình chữ nhật, hình bình hành và hình thoi đều có hai đường chéo cắt nhau tại trung điểm mỗi đường; hình thang cân thì không."
+            }
+        ];
+
+        /* =====================================================================
+           3. TRẠNG THÁI TRÒ CHƠI & LỊCH SỬ XẾP HẠNG (TRONG PHIÊN LÀM VIỆC)
+           ===================================================================== */
+        const POINTS_PER_QUESTION = 10;
+        let currentPlayer = { name: "", className: "" };
+        let activeQuestions = []; // Danh sách câu hỏi dùng trong lượt chơi hiện tại (có thể đã trộn)
+        let shuffleEnabled = true;
+        let questionTimeLimit = 20; // Số giây mỗi câu (0 = không giới hạn)
+        let currentIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let streak = 0;
+        let hasAnswered = false;
+        let userAnswers = []; // Lưu chi tiết từng câu để xem lại
+
+        // Đồng hồ đếm tổng thời gian & đồng hồ đếm ngược từng câu
+        let timerInterval = null;
+        let elapsedSeconds = 0;
+        let questionTimerInterval = null;
+        let questionTimeLeft = 0;
+        // Danh sách xếp hạng các lượt chơi (đồng bộ trực tuyến)
+        let leaderboard = [];
+        let lastSessionId = null;
+        let selectedClassFilter = "ALL";
+        let isCloudReady = false;
+
+        // Trạng thái âm thanh
+        let soundEnabled = true;
+        let synth = null;
+
+        /* =====================================================================
+           4. HIỆU ỨNG ÂM THANH (TONE.JS)
+           ===================================================================== */
+        function initAudio() {
+            try {
+                if (typeof Tone !== "undefined") {
+                    if (Tone.context.state !== "running") {
+                        Tone.start();
+                    }
+                    if (!synth) {
+                        synth = new Tone.PolySynth(Tone.Synth, {
+                            oscillator: { type: "triangle" },
+                            envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.3 }
+                        }).toDestination();
+                        synth.volume.value = -8;
+                    }
+                }
+            } catch (e) {
+                console.warn("Không thể khởi tạo âm thanh:", e);
+            }
+        }
+
+        function playCorrectSound() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const now = Tone.now();
+                synth.triggerAttackRelease("C5", "16n", now);
+                synth.triggerAttackRelease("E5", "16n", now + 0.08);
+                synth.triggerAttackRelease("G5", "8n", now + 0.16);
+            } catch (e) {}
+        }
+
+        function playWrongSound() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const now = Tone.now();
+                synth.triggerAttackRelease("E3", "8n", now);
+                synth.triggerAttackRelease("C3", "4n", now + 0.12);
+            } catch (e) {}
+        }
+
+        function playTickSound() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const now = Tone.now();
+                synth.triggerAttackRelease("A5", "32n", now);
+            } catch (e) {}
+        }
+
+        function playVictorySound() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const now = Tone.now();
+                synth.triggerAttackRelease(["C4", "E4", "G4"], "8n", now);
+                synth.triggerAttackRelease(["D4", "F4", "A4"], "8n", now + 0.15);
+                synth.triggerAttackRelease(["E4", "G4", "B4"], "8n", now + 0.3);
+                synth.triggerAttackRelease(["C5", "E5", "G5"], "2n", now + 0.45);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById("soundIcon").textContent = soundEnabled ? "🔊" : "🔇";
+            if (soundEnabled) playCorrectSound();
+        }
+
+        /* =====================================================================
+           5. HÀM TIỆN ÍCH ĐỊNH DẠNG THỜI GIAN, TRỘN CÂU HỎI & PHÁO GIẤY
+           ===================================================================== */
+        function shuffleArray(sourceArray) {
+            const arr = [...sourceArray];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function formatTime(totalSeconds) {
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        }
+
+        function launchConfetti() {
+            const colors = ["#6366f1", "#ec4899", "#f59e0b", "#10b981", "#06b6d4", "#a855f7"];
+            for (let i = 0; i < 45; i++) {
+                const piece = document.createElement("div");
+                piece.className = "confetti-piece rounded-sm";
+                piece.style.left = Math.random() * 100 + "vw";
+                piece.style.width = (8 + Math.random() * 8) + "px";
+                piece.style.height = (8 + Math.random() * 10) + "px";
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = (2 + Math.random() * 2.2) + "s";
+                piece.style.animationDelay = (Math.random() * 0.6) + "s";
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 4800);
+            }
+        }
+
+        /* =====================================================================
+           6. ĐIỀU KHIỂN LUỒNG TRÒ CHƠI
+           ===================================================================== */
+        function handleStartGame(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById("inputName").value.trim();
+            const classInput = document.getElementById("inputClass").value.trim();
+            const errorBox = document.getElementById("formError");
+            const errorText = document.getElementById("formErrorText");
+
+            // Kiểm tra nhập liệu hợp lệ
+            if (!nameInput || !classInput) {
+                errorText.textContent = !nameInput && !classInput
+                    ? "Vui lòng nhập đầy đủ Họ tên và Lớp trước khi bắt đầu!"
+                    : (!nameInput ? "Bạn chưa nhập Họ và tên học sinh!" : "Bạn chưa nhập Lớp!");
+                errorBox.classList.remove("hidden");
+                errorBox.classList.add("animate-shake");
+                setTimeout(() => errorBox.classList.remove("animate-shake"), 450);
+                return;
+            }
+
+            errorBox.classList.add("hidden");
+            currentPlayer = { name: nameInput, className: classInput };
+            shuffleEnabled = document.getElementById("optShuffle").checked;
+            questionTimeLimit = parseInt(document.getElementById("optTimeLimit").value, 10) || 0;
+            initAudio();
+            startNewSession();
+        }
+
+        function startNewSession() {
+            // Đặt lại toàn bộ trạng thái lượt chơi
+            activeQuestions = shuffleEnabled ? shuffleArray(questions) : [...questions];
+            currentIndex = 0;
+            score = 0;
+            correctCount = 0;
+            streak = 0;
+            hasAnswered = false;
+            userAnswers = [];
+            elapsedSeconds = 0;
+            clearInterval(questionTimerInterval);
+
+            // Cập nhật thông tin hiển thị trên thanh trạng thái
+            document.getElementById("displayPlayerName").textContent = currentPlayer.name;
+            document.getElementById("displayPlayerClass").textContent = "Lớp " + currentPlayer.className;
+            document.getElementById("scoreDisplay").textContent = "0";
+            document.getElementById("timerDisplay").textContent = "00:00";
+            document.getElementById("streakBadge").classList.add("hidden");
+            document.getElementById("reviewSection").classList.add("hidden");
+
+            // Chuyển sang màn hình câu hỏi
+            document.getElementById("screenStart").classList.add("hidden");
+            document.getElementById("screenResult").classList.add("hidden");
+            document.getElementById("screenQuiz").classList.remove("hidden");
+
+            // Bắt đầu đếm thời gian
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                elapsedSeconds++;
+                document.getElementById("timerDisplay").textContent = formatTime(elapsedSeconds);
+            }, 1000);
+
+            renderQuestion();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function renderQuestion() {
+            hasAnswered = false;
+            clearInterval(questionTimerInterval);
+            const q = activeQuestions[currentIndex];
+            const total = activeQuestions.length;
+
+            // Cập nhật thanh tiến độ
+            document.getElementById("currentQNum").textContent = currentIndex + 1;
+            const percent = Math.round(((currentIndex + 1) / total) * 100);
+            document.getElementById("progressPercent").textContent = percent + "%";
+            document.getElementById("progressBar").style.width = percent + "%";
+
+            // Tạo hiệu ứng xuất hiện mới cho thẻ câu hỏi
+            const card = document.getElementById("questionCard");
+            card.classList.remove("animate-pop");
+            void card.offsetWidth;
+            card.classList.add("animate-pop");
+
+            document.getElementById("questionBadge").textContent = shuffleEnabled
+                ? `📐 Câu ${currentIndex + 1} (Mã #${q.id})`
+                : `📐 Câu ${q.id}`;
+            document.getElementById("questionText").textContent = q.question;
+
+            // Hiển thị hình vẽ SVG nếu câu hỏi có hình minh họa
+            const visualBox = document.getElementById("questionVisual");
+            if (q.visual) {
+                visualBox.innerHTML = q.visual;
+                visualBox.classList.remove("hidden");
+            } else {
+                visualBox.innerHTML = "";
+                visualBox.classList.add("hidden");
+            }
+
+            // Ẩn khung phản hồi & nút tiếp theo
+            document.getElementById("feedbackBox").classList.add("hidden");
+            document.getElementById("nextBtnWrapper").classList.add("hidden");
+
+            // Sinh 4 nút đáp án A, B, C, D
+            const labels = ["A", "B", "C", "D"];
+            const labelColors = [
+                "bg-indigo-100 text-indigo-700",
+                "bg-pink-100 text-pink-700",
+                "bg-amber-100 text-amber-700",
+                "bg-teal-100 text-teal-700"
+            ];
+            const container = document.getElementById("optionsContainer");
+            container.innerHTML = "";
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.id = `optBtn_${idx}`;
+                btn.onclick = () => selectOption(idx);
+                btn.className = "option-card w-full text-left p-4 rounded-2xl bg-white border-2 border-slate-200 flex items-center gap-3.5 cursor-pointer";
+                btn.innerHTML = `
+                    <span id="optLabel_${idx}" class="w-10 h-10 shrink-0 rounded-xl ${labelColors[idx]} font-black text-base flex items-center justify-center">
+                        ${labels[idx]}
+                    </span>
+                    <span class="font-bold text-slate-700 text-sm sm:text-base leading-snug flex-1">${optText}</span>
+                `;
+                container.appendChild(btn);
+            });
+
+            // Khởi chạy đồng hồ đếm ngược cho câu hỏi (nếu có giới hạn thời gian)
+            startQuestionCountdown();
+        }
+
+        function startQuestionCountdown() {
+            const timerBadge = document.getElementById("questionTimerBadge");
+            const timerBarWrapper = document.getElementById("questionTimerBarWrapper");
+            const timerText = document.getElementById("questionTimerText");
+            const timerFill = document.getElementById("questionTimerFill");
+
+            clearInterval(questionTimerInterval);
+
+            if (questionTimeLimit <= 0) {
+                timerBadge.classList.add("hidden");
+                timerBarWrapper.classList.add("hidden");
+                return;
+            }
+
+            questionTimeLeft = questionTimeLimit;
+            timerBadge.classList.remove("hidden");
+            timerBarWrapper.classList.remove("hidden");
+            updateCountdownUI();
+
+            questionTimerInterval = setInterval(() => {
+                questionTimeLeft--;
+                updateCountdownUI();
+
+                if (questionTimeLeft > 0 && questionTimeLeft <= 5) {
+                    playTickSound();
+                }
+
+                if (questionTimeLeft <= 0) {
+                    clearInterval(questionTimerInterval);
+                    handleQuestionTimeout();
+                }
+            }, 1000);
+
+            function updateCountdownUI() {
+                const ratio = Math.max(0, (questionTimeLeft / questionTimeLimit) * 100);
+                timerText.textContent = `${Math.max(0, questionTimeLeft)}s`;
+                timerFill.style.width = `${ratio}%`;
+
+                if (questionTimeLeft <= 5) {
+                    timerBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-700 font-black text-xs sm:text-sm animate-pulse";
+                    timerFill.className = "h-full rounded-full bg-gradient-to-r from-rose-500 to-red-600 transition-all duration-1000 ease-linear";
+                } else if (questionTimeLeft <= Math.ceil(questionTimeLimit * 0.4)) {
+                    timerBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-700 font-black text-xs sm:text-sm";
+                    timerFill.className = "h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-1000 ease-linear";
+                } else {
+                    timerBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-700 font-black text-xs sm:text-sm";
+                    timerFill.className = "h-full rounded-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-all duration-1000 ease-linear";
+                }
+            }
+        }
+
+        function handleQuestionTimeout() {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            const q = activeQuestions[currentIndex];
+            const labels = ["A", "B", "C", "D"];
+
+            userAnswers.push({
+                questionId: q.id,
+                question: q.question,
+                options: q.options,
+                selected: -1,
+                correct: q.correct,
+                isCorrect: false,
+                explanation: q.explanation
+            });
+
+            // Khóa toàn bộ đáp án và hiển thị đáp án đúng
+            for (let i = 0; i < q.options.length; i++) {
+                const btn = document.getElementById(`optBtn_${i}`);
+                const lbl = document.getElementById(`optLabel_${i}`);
+                btn.disabled = true;
+                btn.classList.remove("cursor-pointer");
+
+                if (i === q.correct) {
+                    btn.className = "w-full text-left p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 flex items-center gap-3.5 shadow-sm";
+                    lbl.className = "w-10 h-10 shrink-0 rounded-xl bg-emerald-500 text-white font-black text-base flex items-center justify-center";
+                    lbl.textContent = "✓";
+                } else {
+                    btn.classList.add("opacity-50");
+                }
+            }
+
+            streak = 0;
+            playWrongSound();
+            document.getElementById("streakBadge").classList.add("hidden");
+
+            const feedbackBox = document.getElementById("feedbackBox");
+            const feedbackIcon = document.getElementById("feedbackIcon");
+            const feedbackTitle = document.getElementById("feedbackTitle");
+            const feedbackExplanation = document.getElementById("feedbackExplanation");
+
+            feedbackBox.className = "mt-6 rounded-2xl p-4 sm:p-5 border-2 bg-amber-50 border-amber-300 text-amber-900 animate-pop";
+            feedbackIcon.textContent = "⏰";
+            feedbackTitle.textContent = `Hết thời gian! Đáp án đúng là ${labels[q.correct]}.`;
+            feedbackExplanation.textContent = "Giải thích: " + q.explanation;
+
+            const nextWrapper = document.getElementById("nextBtnWrapper");
+            const nextLabel = document.getElementById("nextBtnLabel");
+            nextLabel.textContent = (currentIndex === activeQuestions.length - 1) ? "Xem Kết Quả & Xếp Hạng" : "Câu tiếp theo";
+            nextWrapper.classList.remove("hidden");
+        }
+
+        function selectOption(selectedIdx) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+            clearInterval(questionTimerInterval);
+
+            const q = activeQuestions[currentIndex];
+            const isCorrect = selectedIdx === q.correct;
+
+            // Lưu lại lịch sử trả lời
+            userAnswers.push({
+                questionId: q.id,
+                question: q.question,
+                options: q.options,
+                selected: selectedIdx,
+                correct: q.correct,
+                isCorrect: isCorrect,
+                explanation: q.explanation
+            });
+
+            // Khóa tất cả nút đáp án và tô màu kết quả
+            for (let i = 0; i < q.options.length; i++) {
+                const btn = document.getElementById(`optBtn_${i}`);
+                const lbl = document.getElementById(`optLabel_${i}`);
+                btn.disabled = true;
+                btn.classList.remove("cursor-pointer");
+
+                if (i === q.correct) {
+                    btn.className = "w-full text-left p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 flex items-center gap-3.5 shadow-sm";
+                    lbl.className = "w-10 h-10 shrink-0 rounded-xl bg-emerald-500 text-white font-black text-base flex items-center justify-center";
+                    lbl.textContent = "✓";
+                } else if (i === selectedIdx && !isCorrect) {
+                    btn.className = "animate-shake w-full text-left p-4 rounded-2xl bg-rose-50 border-2 border-rose-500 flex items-center gap-3.5 shadow-sm";
+                    lbl.className = "w-10 h-10 shrink-0 rounded-xl bg-rose-500 text-white font-black text-base flex items-center justify-center";
+                    lbl.textContent = "✕";
+                } else {
+                    btn.classList.add("opacity-50");
+                }
+            }
+
+            // Cập nhật điểm, chuỗi đúng & âm thanh
+            const feedbackBox = document.getElementById("feedbackBox");
+            const feedbackIcon = document.getElementById("feedbackIcon");
+            const feedbackTitle = document.getElementById("feedbackTitle");
+            const feedbackExplanation = document.getElementById("feedbackExplanation");
+
+            if (isCorrect) {
+                score += POINTS_PER_QUESTION;
+                correctCount++;
+                streak++;
+                playCorrectSound();
+
+                document.getElementById("scoreDisplay").textContent = score;
+                if (streak >= 2) {
+                    document.getElementById("streakBadge").classList.remove("hidden");
+                    document.getElementById("streakCount").textContent = `${streak} liên tiếp`;
+                }
+
+                feedbackBox.className = "mt-6 rounded-2xl p-4 sm:p-5 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 animate-pop";
+                feedbackIcon.textContent = "🎉";
+                feedbackTitle.textContent = `Chính xác! (+${POINTS_PER_QUESTION} điểm)`;
+                feedbackExplanation.textContent = "Giải thích: " + q.explanation;
+            } else {
+                streak = 0;
+                playWrongSound();
+                document.getElementById("streakBadge").classList.add("hidden");
+
+                const labels = ["A", "B", "C", "D"];
+                feedbackBox.className = "mt-6 rounded-2xl p-4 sm:p-5 border-2 bg-rose-50 border-rose-300 text-rose-900 animate-pop";
+                feedbackIcon.textContent = "💡";
+                feedbackTitle.textContent = `Chưa chính xác! Đáp án đúng là ${labels[q.correct]}.`;
+                feedbackExplanation.textContent = "Giải thích: " + q.explanation;
+            }
+
+            // Hiển thị nút chuyển câu hoặc xem kết quả
+            const nextWrapper = document.getElementById("nextBtnWrapper");
+            const nextLabel = document.getElementById("nextBtnLabel");
+            nextLabel.textContent = (currentIndex === activeQuestions.length - 1) ? "Xem Kết Quả & Xếp Hạng" : "Câu tiếp theo";
+            nextWrapper.classList.remove("hidden");
+        }
+
+        function nextQuestion() {
+            if (currentIndex < activeQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            } else {
+                finishGame();
+            }
+        }
+
+        /* =====================================================================
+           7. KẾT THÚC, TÍNH ĐIỂM & CẬP NHẬT BẢNG XẾP HẠNG TRỰC TUYẾN
+           ===================================================================== */
+        function sortLeaderboardEntries(entries) {
+            return [...entries].sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                if (a.timeSeconds !== b.timeSeconds) return a.timeSeconds - b.timeSeconds;
+                return (a.createdAt || 0) - (b.createdAt || 0);
+            });
+        }
+
+        function updateSyncStatusUI(status, message) {
+            const dotClass = status === "online"
+                ? "bg-emerald-500"
+                : (status === "error" ? "bg-rose-500" : "bg-amber-400 animate-pulse");
+            const textClass = status === "online"
+                ? "text-emerald-600"
+                : (status === "error" ? "text-rose-500" : "text-slate-500");
+
+            const html = `<span class="w-2 h-2 rounded-full ${dotClass}"></span><span class="${textClass}">${message}</span>`;
+            const elResult = document.getElementById("syncStatusResult");
+            const elModal = document.getElementById("syncStatusModal");
+            if (elResult) elResult.innerHTML = html;
+            if (elModal) elModal.innerHTML = html;
+        }
+
+        function updateClassFilterOptions() {
+            const uniqueClasses = Array.from(
+                new Set(leaderboard.map(item => (item.className || "").trim()).filter(Boolean))
+            ).sort((a, b) => a.localeCompare(b, "vi"));
+
+            if (selectedClassFilter !== "ALL" && !uniqueClasses.includes(selectedClassFilter)) {
+                selectedClassFilter = "ALL";
+            }
+
+            const optionsHtml = `<option value="ALL">Tất cả các lớp (${leaderboard.length})</option>` +
+                uniqueClasses.map(cls => {
+                    const count = leaderboard.filter(item => (item.className || "").trim() === cls).length;
+                    return `<option value="${escapeHtml(cls)}">Lớp ${escapeHtml(cls)} (${count})</option>`;
+                }).join("");
+
+            ["classFilterResult", "classFilterModal"].forEach(id => {
+                const sel = document.getElementById(id);
+                if (sel) {
+                    sel.innerHTML = optionsHtml;
+                    sel.value = selectedClassFilter;
+                }
+            });
+        }
+
+        function handleClassFilterChange(classValue) {
+            selectedClassFilter = classValue;
+            ["classFilterResult", "classFilterModal"].forEach(id => {
+                const sel = document.getElementById(id);
+                if (sel) sel.value = classValue;
+            });
+            refreshAllLeaderboardViews();
+        }
+
+        function refreshAllLeaderboardViews() {
+            document.getElementById("topLeaderboardCount").textContent = leaderboard.length;
+            updateClassFilterOptions();
+            renderLeaderboardHTML("resultLeaderboardContainer");
+
+            const modal = document.getElementById("leaderboardModal");
+            if (modal && !modal.classList.contains("hidden")) {
+                renderLeaderboardHTML("modalLeaderboardContent");
+            }
+
+            // Cập nhật lại thứ hạng nếu người chơi đang ở màn hình kết quả
+            if (lastSessionId) {
+                const myRank = leaderboard.findIndex(item => item.sessionId === lastSessionId) + 1;
+                if (myRank > 0) {
+                    document.getElementById("resRank").textContent = `#${myRank}`;
+                }
+            }
+        }
+
+        // Callback nhận dữ liệu bảng xếp hạng trực tuyến thời gian thực
+        window.onCloudLeaderboardUpdate = function(cloudEntries, status, message) {
+            if (status) {
+                isCloudReady = status === "online";
+                updateSyncStatusUI(status, message);
+            }
+            if (Array.isArray(cloudEntries)) {
+                leaderboard = sortLeaderboardEntries(cloudEntries);
+                refreshAllLeaderboardViews();
+            }
+        };
+
+        async function finishGame() {
+            clearInterval(timerInterval);
+            clearInterval(questionTimerInterval);
+            playVictorySound();
+            launchConfetti();
+
+            const sessionId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+            lastSessionId = sessionId;
+
+            const accuracy = Math.round((correctCount / activeQuestions.length) * 100);
+            const nowTime = new Date();
+            const playedAt = `${String(nowTime.getHours()).padStart(2, "0")}:${String(nowTime.getMinutes()).padStart(2, "0")} • ${String(nowTime.getDate()).padStart(2, "0")}/${String(nowTime.getMonth() + 1).padStart(2, "0")}`;
+
+            const newEntry = {
+                sessionId: sessionId,
+                name: currentPlayer.name,
+                className: currentPlayer.className,
+                score: score,
+                correctCount: correctCount,
+                totalQuestions: activeQuestions.length,
+                timeSeconds: elapsedSeconds,
+                playedAt: playedAt,
+                createdAt: Date.now()
+            };
+
+            // Cập nhật tạm thời ngay lập tức trên giao diện để học sinh thấy kết quả không bị trễ
+            leaderboard = sortLeaderboardEntries([...leaderboard, newEntry]);
+            const myRank = leaderboard.findIndex(item => item.sessionId === sessionId) + 1;
+
+            // Thông điệp khích lệ theo tỉ lệ đúng
+            let trophy = "🏆";
+            let title = "Xuất Sắc Quá Đỉnh!";
+            if (accuracy < 50) {
+                trophy = "💪";
+                title = "Cố Gắng Lên Nhé!";
+            } else if (accuracy < 80) {
+                trophy = "🌟";
+                title = "Làm Rất Tốt!";
+            }
+
+            document.getElementById("resultTrophy").textContent = trophy;
+            document.getElementById("resultTitle").textContent = title;
+            document.getElementById("resPlayerInfo").textContent = `${currentPlayer.name} — Lớp ${currentPlayer.className}`;
+            document.getElementById("resScore").textContent = score;
+            document.getElementById("resCorrect").textContent = `${correctCount}/${activeQuestions.length}`;
+            document.getElementById("resAccuracy").textContent = `${accuracy}% chính xác`;
+            document.getElementById("resTime").textContent = formatTime(elapsedSeconds);
+            document.getElementById("resRank").textContent = `#${myRank}`;
+
+            // Render bảng xếp hạng và danh sách xem lại
+            refreshAllLeaderboardViews();
+            renderReviewList();
+
+            // Chuyển sang màn hình kết quả
+            document.getElementById("screenQuiz").classList.add("hidden");
+            document.getElementById("screenResult").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+
+            // Gửi kết quả lên bảng xếp hạng trực tuyến
+            if (typeof window.saveScoreToCloud === "function") {
+                await window.saveScoreToCloud(newEntry);
+            }
+        }
+
+        function renderLeaderboardHTML(containerId) {
+            const container = document.getElementById(containerId);
+            const filteredList = selectedClassFilter === "ALL"
+                ? leaderboard
+                : leaderboard.filter(item => (item.className || "").trim() === selectedClassFilter);
+
+            if (filteredList.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 font-bold">
+                        <div class="text-4xl mb-2">📊</div>
+                        Chưa có lượt chơi nào${selectedClassFilter !== "ALL" ? ` cho lớp ${escapeHtml(selectedClassFilter)}` : ""}. Hãy là người đầu tiên ghi danh nhé!
+                    </div>
+                `;
+                return;
+            }
+
+            let rows = filteredList.map((entry, idx) => {
+                const rank = idx + 1;
+                let medal = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-black text-xs">${rank}</span>`;
+                if (rank === 1) medal = `<span class="text-2xl" title="Hạng 1">🥇</span>`;
+                else if (rank === 2) medal = `<span class="text-2xl" title="Hạng 2">🥈</span>`;
+                else if (rank === 3) medal = `<span class="text-2xl" title="Hạng 3">🥉</span>`;
+
+                const isCurrent = entry.sessionId === lastSessionId;
+                const rowClass = isCurrent
+                    ? "bg-indigo-50/90 border-indigo-200 font-extrabold"
+                    : "hover:bg-slate-50 border-slate-100";
+
+                return `
+                    <tr class="border-b ${rowClass} transition">
+                        <td class="py-3 px-3 text-center">${medal}</td>
+                        <td class="py-3 px-3">
+                            <div class="font-extrabold text-slate-800 flex items-center gap-1.5">
+                                <span>${escapeHtml(entry.name)}</span>
+                                ${isCurrent ? '<span class="text-[10px] uppercase bg-indigo-600 text-white px-2 py-0.5 rounded-full">Bạn</span>' : ''}
+                            </div>
+                            <div class="text-xs font-bold text-slate-400">${escapeHtml(entry.playedAt || "")}</div>
+                        </td>
+                        <td class="py-3 px-3 text-center">
+                            <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700 font-extrabold text-xs">${escapeHtml(entry.className)}</span>
+                        </td>
+                        <td class="py-3 px-3 text-center">
+                            <span class="font-black text-emerald-600 text-base">${entry.score}</span>
+                            <span class="text-xs font-bold text-slate-400 block">(${entry.correctCount}/${entry.totalQuestions} câu)</span>
+                        </td>
+                        <td class="py-3 px-3 text-center font-extrabold text-sky-600 text-sm">
+                            ⏱️ ${formatTime(entry.timeSeconds)}
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            container.innerHTML = `
+                <table class="w-full text-left border-collapse min-w-[480px]">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-500 text-xs uppercase font-black border-b-2 border-slate-200">
+                            <th class="py-3 px-3 text-center w-16">Hạng</th>
+                            <th class="py-3 px-3">Học Sinh</th>
+                            <th class="py-3 px-3 text-center">Lớp</th>
+                            <th class="py-3 px-3 text-center">Điểm Số</th>
+                            <th class="py-3 px-3 text-center">Thời Gian</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function renderReviewList() {
+            const labels = ["A", "B", "C", "D"];
+            const container = document.getElementById("reviewList");
+            container.innerHTML = userAnswers.map((item, idx) => {
+                const isTimeout = item.selected === -1;
+                const statusBadge = item.isCorrect
+                    ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs">✓ Đúng</span>`
+                    : (isTimeout
+                        ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-extrabold text-xs">⏰ Hết giờ</span>`
+                        : `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold text-xs">✕ Sai</span>`);
+
+                const selectedText = isTimeout
+                    ? "Hết thời gian (Chưa chọn đáp án)"
+                    : `${labels[item.selected]}. ${item.options[item.selected]}`;
+
+                return `
+                    <div class="p-4 rounded-2xl border-2 ${item.isCorrect ? 'border-emerald-100 bg-emerald-50/40' : 'border-rose-100 bg-rose-50/40'}">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="font-black text-indigo-700 text-sm">Lượt ${idx + 1} • Câu ${item.questionId}</span>
+                            ${statusBadge}
+                        </div>
+                        <p class="font-bold text-slate-800 text-sm sm:text-base mb-2">${item.question}</p>
+                        <div class="text-xs sm:text-sm space-y-1 font-semibold">
+                            <div class="${item.isCorrect ? 'text-emerald-700' : 'text-rose-600'}">
+                                Bạn chọn: <strong>${selectedText}</strong>
+                            </div>
+                            ${!item.isCorrect ? `<div class="text-emerald-700">Đáp án đúng: <strong>${labels[item.correct]}. ${item.options[item.correct]}</strong></div>` : ''}
+                            <div class="text-slate-600 pt-1">💡 ${item.explanation}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function toggleReviewSection() {
+            const sec = document.getElementById("reviewSection");
+            sec.classList.toggle("hidden");
+            if (!sec.classList.contains("hidden")) {
+                sec.scrollIntoView({ behavior: "smooth" });
+            }
+        }
+
+        function restartSamePlayer() {
+            startNewSession();
+        }
+
+        function goToNewPlayer() {
+            clearInterval(timerInterval);
+            clearInterval(questionTimerInterval);
+            document.getElementById("inputName").value = "";
+            document.getElementById("inputClass").value = "";
+            document.getElementById("screenQuiz").classList.add("hidden");
+            document.getElementById("screenResult").classList.add("hidden");
+            document.getElementById("screenStart").classList.remove("hidden");
+            document.getElementById("inputName").focus();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        /* =====================================================================
+           8. MODAL BẢNG XẾP HẠNG & BẢO MẬT CHUỖI HTML
+           ===================================================================== */
+        function openLeaderboardModal() {
+            renderLeaderboardHTML("modalLeaderboardContent");
+            document.getElementById("leaderboardModal").classList.remove("hidden");
+        }
+
+        function closeLeaderboardModal() {
+            document.getElementById("leaderboardModal").classList.add("hidden");
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+
+    <!-- Module đồng bộ Bảng Xếp Hạng Trực Tuyến thời gian thực -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        const firebaseConfig = typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== "undefined" ? __initial_auth_token : null;
+
+        let db = null;
+        let currentUser = null;
+
+        async function initOnlineLeaderboard() {
+            if (!firebaseConfig) {
+                window.onCloudLeaderboardUpdate?.(null, "error", "Chế độ cục bộ (chưa có kết nối máy chủ)");
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Xác thực trước khi truy vấn dữ liệu
+                if (initialAuthToken) {
+                    const cred = await signInWithCustomToken(auth, initialAuthToken);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) {
+                    window.onCloudLeaderboardUpdate?.(null, "error", "Không thể xác thực kết nối trực tuyến");
+                    return;
+                }
+
+                // Lắng nghe bảng xếp hạng chung theo thời gian thực (sắp xếp trong JS)
+                const leaderboardRef = collection(db, "artifacts", appId, "public", "data", "toan6_chuong4_leaderboard");
+                onSnapshot(
+                    leaderboardRef,
+                    (snapshot) => {
+                        const entries = [];
+                        snapshot.forEach((docSnap) => {
+                            const data = docSnap.data();
+                            if (data && typeof data.score === "number") {
+                                entries.push({
+                                    id: docSnap.id,
+                                    sessionId: data.sessionId || docSnap.id,
+                                    name: data.name || "Học sinh",
+                                    className: data.className || "",
+                                    score: data.score,
+                                    correctCount: data.correctCount ?? 0,
+                                    totalQuestions: data.totalQuestions ?? 34,
+                                    timeSeconds: data.timeSeconds ?? 0,
+                                    playedAt: data.playedAt || "",
+                                    createdAt: data.createdAt ?? 0
+                                });
+                            }
+                        });
+                        window.onCloudLeaderboardUpdate?.(entries, "online", "Đang đồng bộ trực tuyến (thời gian thực)");
+                    },
+                    (error) => {
+                        console.error("Lỗi đồng bộ bảng xếp hạng:", error);
+                        window.onCloudLeaderboardUpdate?.(null, "error", "Mất kết nối đồng bộ, đang hiển thị dữ liệu tạm");
+                    }
+                );
+            } catch (error) {
+                console.error("Lỗi khởi tạo đồng bộ trực tuyến:", error);
+                window.onCloudLeaderboardUpdate?.(null, "error", "Không thể kết nối máy chủ trực tuyến");
+            }
+        }
+
+        // Lưu kết quả lượt chơi lên hệ thống trực tuyến
+        window.saveScoreToCloud = async function(entry) {
+            if (!db || !currentUser) return false;
+            try {
+                const leaderboardRef = collection(db, "artifacts", appId, "public", "data", "toan6_chuong4_leaderboard");
+                await addDoc(leaderboardRef, {
+                    sessionId: entry.sessionId,
+                    userId: currentUser.uid,
+                    name: entry.name,
+                    className: entry.className,
+                    score: entry.score,
+                    correctCount: entry.correctCount,
+                    totalQuestions: entry.totalQuestions,
+                    timeSeconds: entry.timeSeconds,
+                    playedAt: entry.playedAt,
+                    createdAt: entry.createdAt
+                });
+                return true;
+            } catch (error) {
+                console.error("Lỗi lưu điểm trực tuyến:", error);
+                window.onCloudLeaderboardUpdate?.(null, "error", "Chưa thể lưu điểm lên hệ thống trực tuyến");
+                return false;
+            }
+        };
+
+        initOnlineLeaderboard();
+    </script>
+</body>
+</html>
